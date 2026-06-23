@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中医全科理疗师 · 模拟考试系统</title>
+  <!-- 衬线字体：思源宋体 & 方正楷体 -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Ma+Shan+Zheng&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js">
+  </script>
+  <style>
+    /* ===== 全局 ===== */
+    :root {
+      --ink-black: #1a1a1a;
+      --ink-dark: #2c2c2c;
+      --ink-gray: #5a5a5a;
+      --ink-light: #8c8c8c;
+      --paper: #f5f0e8;
+      --paper-light: #faf6f0;
+      --paper-dark: #e8e0d5;
+      --celadon: #7ba095;
+      --celadon-light: #a8c4b8;
+      --celadon-dark: #5a7e72;
+      --cinnabar: #b84532;
+      --cinnabar-light: #d46a5a;
+      --gold: #b8925a;
+      --gold-light: #d4b07a;
+      --border-color: rgba(90, 126, 114, 0.20);
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+      --radius-sm: 4px;
+      --radius: 8px;
+      --font-serif: 'Noto Serif SC', 'Source Han Serif SC', 'SimSun', serif;
+      --font-kai: 'Ma Shan Zheng', 'KaiTi', 'STKaiti', serif;
+      --font-body: 'Noto Serif SC', 'Microsoft YaHei', sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--paper);
+      background-image:
+        radial-gradient(ellipse at 30% 20%, rgba(123, 160, 149, 0.06) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 80%, rgba(184, 146, 90, 0.04) 0%, transparent 50%),
+        url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%237ba095' fill-opacity='0.035'%3E%3Cpath d='M50 30h20v20H50V30zm0 40h20v20H50V70zm40-40h20v20H90V30zm0 40h20v20H90V70zM10 30h20v20H10V30zm0 40h20v20H10V70z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      color: var(--ink-dark);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .app-container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: var(--paper-light);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 32px 28px 36px;
+      box-shadow: var(--shadow);
+      min-height: 86vh;
+      position: relative;
+    }
+
+    /* 顶部装饰线 */
+    .app-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 40px;
+      right: 40px;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--celadon), var(--gold), var(--celadon), transparent);
+      opacity: 0.4;
+      border-radius: 0 0 2px 2px;
+    }
+
+    /* ===== 页眉 ===== */
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .app-header h1 {
+      font-family: var(--font-kai);
+      font-size: 1.8rem;
+      font-weight: 400;
+      color: var(--ink-black);
+      letter-spacing: 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-header h1 small {
+      font-family: var(--font-serif);
+      font-size: 0.85rem;
+      color: var(--ink-light);
+      letter-spacing: 2px;
+      font-weight: 400;
+      margin-left: 4px;
+    }
+
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.88rem;
+      color: var(--ink-gray);
+    }
+
+    .user-area .username {
+      color: var(--celadon-dark);
+      font-weight: 600;
+    }
+
+    .user-seal {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--cinnabar);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-kai);
+      font-size: 0.9rem;
+      color: var(--cinnabar);
+      background: rgba(184, 69, 50, 0.04);
+    }
+
+    /* ===== 按钮 ===== */
+    .btn {
+      padding: 8px 22px;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 0.88rem;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: 1px;
+      line-height: 1.4;
+    }
+
+    .btn-primary {
+      background: var(--celadon);
+      color: var(--paper-light);
+      border: 1px solid var(--celadon);
+    }
+    .btn-primary:hover {
+      background: var(--celadon-dark);
+      border-color: var(--celadon-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(90, 126, 114, 0.25);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--celadon);
+      color: var(--celadon-dark);
+    }
+    .btn-outline:hover {
+      background: rgba(123, 160, 149, 0.08);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid rgba(90, 126, 114, 0.15);
+      color: var(--ink-gray);
+    }
+    .btn-ghost:hover {
+      background: rgba(90, 126, 114, 0.06);
+      color: var(--ink-dark);
+    }
+
+    .btn-danger-outline {
+      background: transparent;
+      border: 1px solid rgba(184, 69, 50, 0.3);
+      color: var(--cinnabar);
+    }
+    .btn-danger-outline:hover {
+      background: rgba(184, 69, 50, 0.06);
+    }
+
+    .btn-sm {
+      padding: 5px 16px;
+      font-size: 0.8rem;
+    }
+
+    .btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    /* ===== 表单 ===== */
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--ink-gray);
+      font-size: 0.82rem;
+      letter-spacing: 1px;
+      font-family: var(--font-serif);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: rgba(245, 240, 232, 0.5);
+      color: var(--ink-dark);
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.3s;
+      font-family: var(--font-body);
+    }
+
+    .form-input:focus {
+      border-color: var(--celadon);
+      box-shadow: 0 0 0 3px rgba(123, 160, 149, 0.10);
+      background: white;
+    }
+
+    .form-input::placeholder {
+      color: var(--ink-light);
+      opacity: 0.5;
+    }
+
+    select.form-input {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%235a7e72' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+      cursor: pointer;
+    }
+
+    .form-error {
+      color: var(--cinnabar);
+      font-size: 0.82rem;
+      margin-top: 6px;
+      font-family: var(--font-serif);
+    }
+
+    /* ===== 卡片 ===== */
+    .card {
+      background: rgba(245, 240, 232, 0.4);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-family: var(--font-kai);
+      font-size: 1.15rem;
+      color: var(--celadon-dark);
+      margin-bottom: 14px;
+      font-weight: 400;
+      letter-spacing: 2px;
+      border-left: 3px solid var(--celadon);
+      padding-left: 12px;
+    }
+
+    /* ===== 认证页 ===== */
+    .auth-page {
+      max-width: 400px;
+      margin: 60px auto;
+    }
+
+    .auth-page h2 {
+      text-align: center;
+      color: var(--ink-black);
+      font-family: var(--font-kai);
+      font-size: 1.8rem;
+      font-weight: 400;
+      margin-bottom: 4px;
+      letter-spacing: 6px;
+    }
+
+    .auth-page .subtitle {
+      text-align: center;
+      color: var(--ink-light);
+      margin-bottom: 36px;
+      font-size: 0.85rem;
+      font-family: var(--font-serif);
+      letter-spacing: 1px;
+    }
+
+    .auth-link {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.85rem;
+      color: var(--ink-gray);
+      font-family: var(--font-serif);
+    }
+
+    .auth-link a {
+      color: var(--celadon-dark);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: rgba(90, 126, 114, 0.3);
+    }
+    .auth-link a:hover {
+      color: var(--celadon);
+      text-decoration-color: var(--celadon);
+    }
+
+    /* ===== 印章效果 ===== */
+    .seal {
+      display: inline-block;
+      border: 2px solid var(--cinnabar);
+      color: var(--cinnabar);
+      padding: 2px 12px;
+      font-family: var(--font-kai);
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      border-radius: 2px;
+      opacity: 0.7;
+      transform: rotate(-2deg);
+      margin-left: 6px;
+    }
+
+    /* ===== 控制栏 ===== */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .controls-bar .timer-display {
+      margin-left: auto;
+      font-family: var(--font-kai);
+      font-size: 1.1rem;
+      color: var(--cinnabar);
+      font-weight: 400;
+      letter-spacing: 2px;
+      font-variant-numeric: tabular-nums;
+      background: rgba(184, 69, 50, 0.04);
+      padding: 4px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(184, 69, 50, 0.10);
+    }
+
+    .progress-wrapper {
+      margin-bottom: 24px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--ink-light);
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+      font-family: var(--font-serif);
+    }
+
+    .progress-track {
+      height: 4px;
+      background: rgba(90, 126, 114, 0.10);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--celadon-dark), var(--celadon), var(--celadon-light));
+      border-radius: 2px;
+      transition: width 0.5s ease;
+      width: 0%;
+    }
+
+    /* ===== 题号导航（印章风格） ===== */
+    .nav-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 24px;
+    }
+
+    .nav-item {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 2px;
+      font-size: 0.78rem;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      cursor: pointer;
+      background: rgba(245, 240, 232, 0.6);
+      color: var(--ink-gray);
+      transition: all 0.25s ease;
+      border: 1px solid rgba(90, 126, 114, 0.10);
+    }
+
+    .nav-item:hover {
+      background: rgba(123, 160, 149, 0.08);
+      color: var(--celadon-dark);
+      border-color: rgba(123, 160, 149, 0.2);
+    }
+
+    .nav-item.answered {
+      background: rgba(123, 160, 149, 0.08);
+      color: var(--celadon-dark);
+      border-color: rgba(123, 160, 149, 0.25);
+    }
+
+    .nav-item.wrong {
+      background: rgba(184, 69, 50, 0.06);
+      color: var(--cinnabar);
+      border-color: rgba(184, 69, 50, 0.2);
+    }
+
+    .nav-item.active {
+      border-color: var(--celadon);
+      background: rgba(123, 160, 149, 0.06);
+      color: var(--ink-black);
+      box-shadow: 0 0 0 2px rgba(123, 160, 149, 0.12);
+    }
+
+    /* ===== 题目卡片 ===== */
+    .question-card {
+      background: white;
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--celadon);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .q-header {
+      font-family: var(--font-serif);
+      font-size: 1.0rem;
+      line-height: 1.9;
+      margin-bottom: 18px;
+      font-weight: 400;
+      color: var(--ink-dark);
+    }
+
+    .q-type {
+      display: inline-block;
+      font-size: 0.65rem;
+      padding: 2px 12px;
+      border-radius: 2px;
+      background: rgba(123, 160, 149, 0.08);
+      color: var(--celadon-dark);
+      margin-left: 8px;
+      font-family: var(--font-serif);
+      letter-spacing: 1px;
+      vertical-align: middle;
+      border: 1px solid rgba(123, 160, 149, 0.15);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-left: 2px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: rgba(245, 240, 232, 0.3);
+      border: 1px solid rgba(90, 126, 114, 0.06);
+      cursor: pointer;
+      transition: all 0.25s ease;
+      user-select: none;
+    }
+
+    .option-item:hover {
+      background: rgba(123, 160, 149, 0.04);
+      border-color: rgba(123, 160, 149, 0.12);
+    }
+
+    .option-item.selected {
+      background: rgba(123, 160, 149, 0.06);
+      border-color: rgba(123, 160, 149, 0.2);
+    }
+
+    .option-item input[type="radio"],
+    .option-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--celadon);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .option-label {
+      font-family: var(--font-serif);
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--ink-dark);
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-serif);
+      font-size: 0.88rem;
+      line-height: 1.8;
+      display: none;
+    }
+
+    .feedback.correct {
+      background: rgba(123, 160, 149, 0.06);
+      color: var(--celadon-dark);
+      border-left: 3px solid var(--celadon);
+      display: block;
+    }
+
+    .feedback.incorrect {
+      background: rgba(184, 69, 50, 0.04);
+      color: var(--cinnabar);
+      border-left: 3px solid var(--cinnabar);
+      display: block;
+    }
+
+    .feedback strong {
+      color: var(--ink-black);
+    }
+
+    /* ===== 报告 ===== */
+    .report-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .report-stat {
+      background: white;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .report-stat .value {
+      font-family: var(--font-kai);
+      font-size: 2rem;
+      font-weight: 400;
+      color: var(--celadon-dark);
+      letter-spacing: 2px;
+    }
+
+    .report-stat .label {
+      font-size: 0.78rem;
+      color: var(--ink-light);
+      margin-top: 6px;
+      letter-spacing: 1px;
+      font-family: var(--font-serif);
+    }
+
+    .report-detail-item {
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(90, 126, 114, 0.06);
+    }
+
+    .report-detail-item:last-child {
+      border-bottom: none;
+    }
+
+    .report-detail-item .rq {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      margin-bottom: 4px;
+      color: var(--ink-dark);
+      font-size: 0.9rem;
+    }
+
+    .report-detail-item .rq-status {
+      font-family: var(--font-serif);
+      font-size: 0.82rem;
+    }
+
+    .report-detail-item .rq-status.correct {
+      color: var(--celadon-dark);
+    }
+    .report-detail-item .rq-status.wrong {
+      color: var(--cinnabar);
+    }
+
+    /* ===== 打印 ===== */
+    @media print {
+      body {
+        background: white;
+        color: #222;
+        padding: 0;
+      }
+      .app-container {
+        box-shadow: none;
+        border: none;
+        background: white;
+        padding: 20px;
+      }
+      .app-container::before {
+        display: none;
+      }
+      .app-header h1 {
+        color: #222;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .report-stat {
+        background: #f8f5f0;
+        border-color: #ddd;
+      }
+      .report-stat .value {
+        color: #2c2c2c;
+      }
+      .question-card {
+        border-left-color: #5a7e72;
+        background: #faf8f5;
+      }
+      .nav-item {
+        border-color: #ccc;
+      }
+      .nav-item.answered {
+        background: #e8f0ec;
+      }
+      .option-item {
+        background: #faf8f5;
+      }
+    }
+
+    /* ===== 响应式 ===== */
+    @media (max-width: 768px) {
+      .app-container {
+        padding: 20px 16px 24px;
+      }
+      .app-header h1 {
+        font-size: 1.4rem;
+      }
+      .app-header h1 small {
+        font-size: 0.7rem;
+        display: block;
+        margin-top: 2px;
+      }
+      .controls-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .controls-bar .timer-display {
+        margin-left: 0;
+        text-align: center;
+      }
+      .controls-bar select.form-input {
+        width: 100%;
+      }
+      .report-summary {
+        grid-template-columns: 1fr 1fr;
+      }
+      .nav-item {
+        width: 30px;
+        height: 30px;
+        font-size: 0.72rem;
+      }
+      .question-card {
+        padding: 16px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .app-header {
+        flex-direction: column;
+        text-align: center;
+      }
+      .user-area {
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .report-summary {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="app-container">
+
+      <!-- ===== 页眉 ===== -->
+      <header class="app-header">
+        <h1>
+          中医全科理疗师
+          <small>在线刷题</small>
+          <span class="seal">考卷</span>
+        </h1>
+        <div class="user-area">
+          <template v-if="currentUser">
+            <div class="user-seal">{{ currentUser.charAt(0) }}</div>
+            <span class="username">{{ currentUser }}</span>
+            <button class="btn btn-danger-outline btn-sm" @click="logout">退出</button>
+          </template>
+        </div>
+      </header>
+
+      <!-- ===== 登录 ===== -->
+      <div v-if="page === 'login'" class="auth-page">
+        <h2>登录</h2>
+        <p class="subtitle">温故知新，可以为师矣</p>
+        <form @submit.prevent="handleLogin">
+          <div class="form-group">
+            <label>用户名</label>
+            <input class="form-input" v-model="loginForm.username" placeholder="请输入用户名" required />
+          </div>
+          <div class="form-group">
+            <label>密码</label>
+            <input class="form-input" type="password" v-model="loginForm.password" placeholder="请输入密码" required />
+          </div>
+          <div v-if="loginError" class="form-error">{{ loginError }}</div>
+          <button class="btn btn-primary" style="width:100%;margin-top:12px;" type="submit">登 录</button>
+        </form>
+        <div class="auth-link">
+          未有账号？<a @click="page='register'">立即注册</a>
+        </div>
+      </div>
+
+      <!-- ===== 注册 ===== -->
+      <div v-else-if="page === 'register'" class="auth-page">
+        <h2>注册</h2>
+        <p class="subtitle">博学之，审问之，笃行之</p>
+        <form @submit.prevent="handleRegister">
+          <div class="form-group">
+            <label>用户名</label>
+            <input class="form-input" v-model="regForm.username" placeholder="3-20位字母或数字" required />
+          </div>
+          <div class="form-group">
+            <label>密码</label>
+            <input class="form-input" type="password" v-model="regForm.password" placeholder="至少6位" required />
+          </div>
+          <div class="form-group">
+            <label>确认密码</label>
+            <input class="form-input" type="password" v-model="regForm.confirm" placeholder="再次输入密码" required />
+          </div>
+          <div v-if="regError" class="form-error">{{ regError }}</div>
+          <button class="btn btn-primary" style="width:100%;margin-top:12px;" type="submit">注 册</button>
+        </form>
+        <div class="auth-link">
+          已有账号？<a @click="page='login'">去登录</a>
+        </div>
+      </div>
+
+      <!-- ===== 答题 ===== -->
+      <div v-else-if="page === 'quiz'">
+        <!-- 控制栏 -->
+        <div class="controls-bar">
+          <select class="form-input" v-model="mode" style="width:auto;flex:1;min-width:120px;">
+            <option value="all">📚 全部题目</option>
+            <option value="exam1">📖 模拟考（一）</option>
+            <option value="exam2">📖 模拟考（二）</option>
+            <option value="random">🎲 随机二十题</option>
+            <option value="wrong">🔁 错题重练</option>
+          </select>
+
+          <div style="display:flex;gap:8px;align-items:center;">
+            <label style="font-size:0.8rem;color:var(--ink-light);font-family:var(--font-serif);">限时</label>
+            <select class="form-input" v-model.number="timeLimit" style="width:70px;">
+              <option :value="10">10分</option>
+              <option :value="20">20分</option>
+              <option :value="30" selected>30分</option>
+              <option :value="45">45分</option>
+              <option :value="60">60分</option>
+            </select>
+          </div>
+
+          <button class="btn btn-primary" @click="startQuiz">开始</button>
+          <button class="btn btn-primary" @click="submitQuiz" :disabled="!quizActive">交卷</button>
+          <button class="btn btn-outline btn-sm no-print" @click="goToReport" :disabled="!lastReport">成绩</button>
+
+          <span class="timer-display" v-if="quizActive">
+            ⏱ {{ formatTime(timeLeft) }}
+          </span>
+        </div>
+
+        <!-- 进度 -->
+        <div class="progress-wrapper">
+          <div class="progress-label">
+            <span>答题进度</span>
+            <span>{{ answeredCount }} / {{ currentQuestions.length }} 题</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" :style="{ width: progressPercent + '%' }"></div>
+          </div>
+        </div>
+
+        <!-- 题号导航 -->
+        <div class="nav-grid">
+          <div
+            v-for="(q, idx) in currentQuestions"
+            :key="idx"
+            class="nav-item"
+            :class="{
+              answered: isAnswered(idx),
+              wrong: isWrong(idx),
+              active: currentIndex === idx
+            }"
+            @click="currentIndex = idx"
+          >
+            {{ idx + 1 }}
+          </div>
+        </div>
+
+        <!-- 当前题目 -->
+        <div v-if="currentQuestions.length > 0" class="question-card">
+          <div class="q-header">
+            {{ currentIndex + 1 }}. {{ currentQuestion.q }}
+            <span class="q-type">{{ currentQuestion.type === 'single' ? '单选' : '多选' }}</span>
+          </div>
+
+          <div class="options-list">
+            <label
+              v-for="(opt, oi) in currentQuestion.opts"
+              :key="oi"
+              class="option-item"
+              :class="{ selected: isSelected(oi) }"
+            >
+              <input
+                :type="currentQuestion.type === 'single' ? 'radio' : 'checkbox'"
+                :name="'q' + currentIndex"
+                :value="oi"
+                :checked="isSelected(oi)"
+                @change="toggleOption(oi)"
+              />
+              <span class="option-label">{{ String.fromCharCode(65 + oi) }}. {{ opt }}</span>
+            </label>
+          </div>
+
+          <!-- 反馈 -->
+          <div
+            v-if="feedbackVisible"
+            class="feedback"
+            :class="isCurrentCorrect ? 'correct' : 'incorrect'"
+          >
+            <template v-if="isCurrentCorrect">
+              ✅ 回答正确！
+            </template>
+            <template v-else>
+              ❌ 错误。正确答案：<strong>{{ correctAnswerText }}</strong><br />
+              <strong>解析：</strong>{{ currentQuestion.expl }}
+            </template>
+          </div>
+        </div>
+
+        <!-- 无题 -->
+        <div v-else style="text-align:center;padding:80px 0;color:var(--ink-light);">
+          <div style="font-size:2.6rem;margin-bottom:16px;opacity:0.6;">📜</div>
+          <p v-if="mode === 'wrong'" style="font-family:var(--font-serif);">暂无错题，继续精进。</p>
+          <p v-else style="font-family:var(--font-serif);">请点击「开始」载入题目</p>
+        </div>
+      </div>
+
+      <!-- ===== 报告 ===== -->
+      <div v-else-if="page === 'report' && lastReport">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px;">
+          <h2 style="font-family:var(--font-kai);color:var(--ink-black);font-size:1.4rem;font-weight:400;letter-spacing:4px;">成绩报告</h2>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-primary btn-sm" @click="printReport">打印</button>
+            <button class="btn btn-outline btn-sm" @click="page='quiz'">返回</button>
+          </div>
+        </div>
+
+        <div class="report-summary">
+          <div class="report-stat">
+            <div class="value">{{ lastReport.score }} / {{ lastReport.total }}</div>
+            <div class="label">得分</div>
+          </div>
+          <div class="report-stat">
+            <div class="value">{{ lastReport.percent }}%</div>
+            <div class="label">正确率</div>
+          </div>
+          <div class="report-stat">
+            <div class="value">{{ lastReport.correctCount }}</div>
+            <div class="label">答对</div>
+          </div>
+          <div class="report-stat">
+            <div class="value">{{ lastReport.wrongCount }}</div>
+            <div class="label">答错</div>
+          </div>
+          <div class="report-stat">
+            <div class="value">{{ lastReport.usedTime }}</div>
+            <div class="label">用时</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">答题详情</div>
+          <div v-for="(item, idx) in lastReport.details" :key="idx" class="report-detail-item">
+            <div class="rq">{{ idx + 1 }}. {{ item.q }}</div>
+            <div class="rq-status" :class="item.correct ? 'correct' : 'wrong'">
+              <template v-if="item.correct">✅ 正确</template>
+              <template v-else>
+                ❌ 错误 · 正确答案：<strong>{{ item.correctAns }}</strong> · 你的答案：{{ item.yourAns }}
+              </template>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const { createApp, ref, reactive, computed, onMounted } = Vue;
+
+    const questionBank = [
+      { q: '全科医学兴起于 20 世纪 60 年代末的（  ）', opts: ['北美','欧洲','亚洲','非洲'], ans: [0], type: 'single', expl: '全科医学起源于北美。', exam: 1 },
+      { q: '世界家庭医生组织成立于（  ）', opts: ['1969 年','1972 年','1989 年','1993 年'], ans: [1], type: 'single', expl: 'WONCA 成立于 1972 年。', exam: 1 },
+      { q: 'WHO 将健康定义为身体、精神和（  ）的完满状态', opts: ['经济','社会幸福','家庭','工作'], ans: [1], type: 'single', expl: '包括社会维度的幸福。', exam: 1 },
+      { q: '中医全科理疗师的核心职责不包括（  ）', opts: ['辨证评估','手术治疗','方案制定','康复指导'], ans: [1], type: 'single', expl: '不涉及手术。', exam: 1 },
+      { q: '“治未病” 思想在全科医学中体现为（  ）', opts: ['治疗疾病','预防为主','专科诊疗','技术创新'], ans: [1], type: 'single', expl: '预防为先。', exam: 1 },
+      { q: '适用于皮肤敏感人群的拔罐方法是（  ）', opts: ['留罐法','走罐法','闪罐法','刺络拔罐法'], ans: [2], type: 'single', expl: '闪罐刺激轻。', exam: 1 },
+      { q: '《“健康中国 2030” 规划纲要》印发于（  ）', opts: ['2016 年','2017 年','2018 年','2019 年'], ans: [0], type: 'single', expl: '2016 年发布。', exam: 1 },
+      { q: '以下不属于中药外治类技术的是（  ）', opts: ['中药熏洗','中药贴敷','针刺','湿敷'], ans: [2], type: 'single', expl: '针刺属经络刺激类。', exam: 1 },
+      { q: '健康管理的基本步骤不包括（   ）', opts: ['信息收集','风险评估','健康干预','疾病治疗'], ans: [3], type: 'single', expl: '非临床治疗。', exam: 1 },
+      { q: '阴阳学说中，属于 “阳” 的是（ ）', opts: ['静止','寒凉','上升','物质'], ans: [2], type: 'single', expl: '阳主动、温热、上升。', exam: 1 },
+      { q: '五行相生中，“木” 生（ ）', opts: ['水','火','土','金'], ans: [1], type: 'single', expl: '木生火。', exam: 1 },
+      { q: '手太阴对应的脏腑是（ ）', opts: ['肝','心','肺','脾'], ans: [2], type: 'single', expl: '手太阴肺经。', exam: 1 },
+      { q: '肝的主要功能不包括（ ）', opts: ['藏血','疏泄','主运化','主筋'], ans: [2], type: 'single', expl: '运化属脾。', exam: 1 },
+      { q: '具有补虚、和中作用的味是（ ）', opts: ['酸','甘','苦','辛'], ans: [1], type: 'single', expl: '甘味补益。', exam: 1 },
+      { q: '预防医学的核心目的是（ ）', opts: ['治疗疾病','保护健康','诊断疾病','研究机制'], ans: [1], type: 'single', expl: '以健康为核心。', exam: 1 },
+      { q: '下列属于促进健康行为的是（ ）', opts: ['吸烟','过量饮酒','合理膳食','缺乏运动'], ans: [2], type: 'single', expl: '合理膳食有益。', exam: 1 },
+      { q: '社区公共卫生服务以（ ）为中心', opts: ['疾病','健康','治疗','盈利'], ans: [1], type: 'single', expl: '健康为中心。', exam: 1 },
+      { q: '康复预防中，疾病发生后采取的措施属于（ ）', opts: ['一级','二级','三级','四级'], ans: [1], type: 'single', expl: '二级预防早发现。', exam: 1 },
+      { q: '被称为 “阳脉之海” 的是（  ）', opts: ['任脉','督脉','冲脉','带脉'], ans: [1], type: 'single', expl: '督脉总督阳经。', exam: 1 },
+      { q: '手太阴肺经的井穴是（  ）', opts: ['尺泽','列缺','少商','鱼际'], ans: [2], type: 'single', expl: '少商为井穴。', exam: 1 },
+      { q: '推拿按法中，刺激较强的是（  ）', opts: ['指按法','掌按法','肘按法','拳按法'], ans: [0], type: 'single', expl: '指按法精准。', exam: 1 },
+      { q: '足疗的适宜时间为（  ）', opts: ['10-20 分','30-40 分','50-60 分','70-80 分'], ans: [1], type: 'single', expl: '30~40 分最佳。', exam: 1 },
+      { q: '益母草的性味是（  ）', opts: ['辛、苦、微寒','甘、温','酸、涩、寒','苦、寒'], ans: [0], type: 'single', expl: '益母草性微寒。', exam: 1 },
+      { q: '高血压肝阳上亢证的方剂是（ ）', opts: ['半夏白术天麻汤','天麻钩藤饮','杞菊地黄丸','血府逐瘀汤'], ans: [1], type: 'single', expl: '天麻钩藤饮平肝。', exam: 1 },
+      { q: '全科医学的服务特点包括（  ）', opts: ['连续','综合','便捷','专科化'], ans: [0,1,2], type: 'multiple', expl: '连续性、综合性、可及性。', exam: 1 },
+      { q: '中医全科理疗的核心理论有（  ）', opts: ['经络学说','气血津液','辨证论治','整体观念'], ans: [0,1,2,3], type: 'multiple', expl: '四大支柱。', exam: 1 },
+      { q: '健康管理的基本策略包括（   )', opts: ['生活方式','需求管理','疾病管理','灾难性病伤'], ans: [0,1,2,3], type: 'multiple', expl: '均为核心策略。', exam: 1 },
+      { q: '阴阳学说的内容包括（ ）', opts: ['对立','互根','消长','转化'], ans: [0,1,2,3], type: 'multiple', expl: '四方面。', exam: 1 },
+      { q: '康复的类型包括（）', opts: ['医学','教育','职业','社会'], ans: [0,1,2,3], type: 'multiple', expl: '全面康复四大领域。', exam: 1 },
+      { q: '手三阳经包括（  ）', opts: ['手阳明大肠','手少阳三焦','手太阳小肠','手太阴肺'], ans: [0,1,2], type: 'multiple', expl: '手三阳经分布上肢外侧。', exam: 1 },
+      { q: '中医全科理疗的核心理论不包括（  ）', opts: ['经络学说','气血津液','辨证论治','机械论'], ans: [3], type: 'single', expl: '机械论非中医理论。', exam: 2 },
+      { q: '属于经络刺激类技术的是（  ）', opts: ['推拿','艾灸','中药贴敷','太极拳'], ans: [1], type: 'single', expl: '艾灸刺激经络。', exam: 2 },
+      { q: '全科医学的医学模式是（  ）', opts: ['生物医学','生物-心理-社会','自然哲学','神灵主义'], ans: [1], type: 'single', expl: '三维模式。', exam: 2 },
+      { q: '生活方式管理的重点不包括（   )', opts: ['膳食','吸烟','药物治疗','精神压力'], ans: [2], type: 'single', expl: '药物治疗非生活方式。', exam: 2 },
+      { q: '中医四大经典不包括（ ）', opts: ['《黄帝内经》','《难经》','《本草纲目》','《伤寒杂病论》'], ans: [2], type: 'single', expl: '《本草纲目》非四大经典。', exam: 2 },
+      { q: '七情中 “思” 伤（ ）', opts: ['心','肝','脾','肺'], ans: [2], type: 'single', expl: '思伤脾。', exam: 2 },
+      { q: '下列属于五脏的是（ ）', opts: ['胆','胃','肾','大肠'], ans: [2], type: 'single', expl: '肾为五脏之一。', exam: 2 },
+      { q: '肺的生理功能不包括（ ）', opts: ['主气','主皮毛','主运化','通调水道'], ans: [2], type: 'single', expl: '运化属脾。', exam: 2 },
+      { q: '物理疗法的核心部分是（）', opts: ['物理因子','运动疗法','针灸','按摩'], ans: [1], type: 'single', expl: '运动疗法是基石。', exam: 2 },
+      { q: '社会康复的目的是（）', opts: ['恢复躯体','重返社会','提高就业','特殊教育'], ans: [1], type: 'single', expl: '促进社会融入。', exam: 2 },
+      { q: '奇经八脉不包括（  ）', opts: ['督脉','任脉','冲脉','肺经'], ans: [3], type: 'single', expl: '肺经属十二正经。', exam: 2 },
+      { q: '拔罐疗法闪火法乙醇浓度是（  ）', opts: ['75%','95%','50%','30%'], ans: [1], type: 'single', expl: '95% 燃烧充分。', exam: 2 },
+      { q: '刮痧板与皮肤的夹角约为（  ）', opts: ['15°','30°','45°','60°'], ans: [2], type: 'single', expl: '45° 减少损伤。', exam: 2 },
+      { q: '郁怒伤肝可能导致的病症是（  ）', opts: ['足跟痛','月经失调','夜尿频','皮肤瘀斑'], ans: [1], type: 'single', expl: '肝影响冲任。', exam: 2 },
+      { q: '高血压核心病因不包括（）', opts: ['情志失调','饮食不节','外感风寒','先天禀赋'], ans: [2], type: 'single', expl: '外感非主因。', exam: 2 },
+      { q: '糖尿病患者应忌食的是（）', opts: ['南瓜','苦瓜','蜂蜜','芹菜'], ans: [2], type: 'single', expl: '蜂蜜含糖高。', exam: 2 },
+      { q: '中医全科理疗经络刺激类技术包括（  ）', opts: ['针灸','艾灸','拔罐','推拿'], ans: [0,1,2], type: 'multiple', expl: '推拿属手法类。', exam: 2 },
+      { q: '全科医学发展背景包括（  ）', opts: ['人口老龄化','疾病谱变化','家庭结构改变','费用上涨'], ans: [0,1,2,3], type: 'multiple', expl: '多方面推动。', exam: 2 },
+      { q: '中医全科理疗师的职责包括（  ）', opts: ['辨证评估','方案制定','技术实施','康复指导'], ans: [0,1,2,3], type: 'multiple', expl: '全程管理。', exam: 2 },
+      { q: '气的分类包括（ ）', opts: ['元气','宗气','营气','卫气'], ans: [0,1,2,3], type: 'multiple', expl: '四种气。', exam: 2 },
+      { q: '食物的四性包括（ ）', opts: ['寒','热','温','凉'], ans: [0,1,2,3], type: 'multiple', expl: '即四气。', exam: 2 },
+      { q: '康复评定的内容包括（）', opts: ['躯体','精神','言语','社会'], ans: [0,1,2,3], type: 'multiple', expl: '全面评估。', exam: 2 },
+    ];
+
+    const app = createApp({
+      setup() {
+        const page = ref('login');
+        const currentUser = ref(null);
+        const loginForm = reactive({ username: '', password: '' });
+        const loginError = ref('');
+        const regForm = reactive({ username: '', password: '', confirm: '' });
+        const regError = ref('');
+
+        const mode = ref('all');
+        const timeLimit = ref(30);
+        const currentQuestions = ref([]);
+        const userAnswers = ref([]);
+        const quizActive = ref(false);
+        const currentIndex = ref(0);
+        const timeLeft = ref(0);
+        let timerId = null;
+        const feedbackVisible = ref(false);
+        const submitted = ref(false);
+        const lastReport = ref(null);
+
+        const currentQuestion = computed(() => currentQuestions.value[currentIndex.value] || null);
+        const answeredCount = computed(() => userAnswers.value.filter(a => a !== null).length);
+        const progressPercent = computed(() => {
+          if (currentQuestions.value.length === 0) return 0;
+          return (answeredCount.value / currentQuestions.value.length) * 100;
+        });
+        const isCurrentCorrect = computed(() => {
+          const q = currentQuestion.value;
+          if (!q) return false;
+          const selected = userAnswers.value[currentIndex.value] || [];
+          return arraysEqual([...selected].sort(), q.ans.slice().sort());
+        });
+        const correctAnswerText = computed(() => {
+          const q = currentQuestion.value;
+          if (!q) return '';
+          return q.ans.map(i => String.fromCharCode(65 + i)).join(', ');
+        });
+
+        function isAnswered(idx) { return userAnswers.value[idx] !== null; }
+        function isWrong(idx) {
+          if (!submitted.value) return false;
+          const q = currentQuestions.value[idx];
+          if (!q) return false;
+          const selected = userAnswers.value[idx] || [];
+          return !arraysEqual([...selected].sort(), q.ans.slice().sort());
+        }
+        function isSelected(oi) {
+          const sel = userAnswers.value[currentIndex.value];
+          return sel ? sel.includes(oi) : false;
+        }
+        function toggleOption(oi) {
+          if (submitted.value) return;
+          const q = currentQuestion.value;
+          if (!q) return;
+          const idx = currentIndex.value;
+          const current = userAnswers.value[idx] ? [...userAnswers.value[idx]] : [];
+          if (q.type === 'single') {
+            userAnswers.value[idx] = [oi];
+          } else {
+            const pos = current.indexOf(oi);
+            if (pos > -1) current.splice(pos, 1);
+            else current.push(oi);
+            userAnswers.value[idx] = current.length ? current : null;
+          }
+          feedbackVisible.value = false;
+        }
+        function startQuiz() {
+          clearInterval(timerId);
+          submitted.value = false;
+          feedbackVisible.value = false;
+          let pool = [];
+          if (mode.value === 'exam1') pool = questionBank.filter(q => q.exam === 1);
+          else if (mode.value === 'exam2') pool = questionBank.filter(q => q.exam === 2);
+          else if (mode.value === 'random') pool = shuffle([...questionBank]).slice(0, 20);
+          else if (mode.value === 'wrong') {
+            const ids = getWrongIds();
+            pool = ids.map(id => questionBank[id]).filter(Boolean);
+          } else {
+            pool = [...questionBank];
+          }
+          if (mode.value === 'wrong' && pool.length === 0) {
+            currentQuestions.value = [];
+            quizActive.value = false;
+            return;
+          }
+          currentQuestions.value = pool;
+          userAnswers.value = Array(pool.length).fill(null);
+          currentIndex.value = 0;
+          quizActive.value = true;
+          timeLeft.value = timeLimit.value * 60;
+          timerId = setInterval(() => {
+            timeLeft.value--;
+            if (timeLeft.value <= 0) { clearInterval(timerId);
+              submitQuiz(); }
+          }, 1000);
+        }
+        function submitQuiz() {
+          clearInterval(timerId);
+          if (!quizActive.value) return;
+          quizActive.value = false;
+          submitted.value = true;
+          feedbackVisible.value = true;
+          let correctCount = 0;
+          const details = [];
+          currentQuestions.value.forEach((q, idx) => {
+            const selected = userAnswers.value[idx] || [];
+            const correct = arraysEqual([...selected].sort(), q.ans.slice().sort());
+            if (correct) correctCount++;
+            details.push({ q: q.q, correct, correctAns: q.ans.map(i => String.fromCharCode(65 + i)).join(', '), yourAns: selected.length ? selected.map(i => String.fromCharCode(65 + i)).join(', ') : '未作答' });
+          });
+          const total = currentQuestions.value.length;
+          const usedSeconds = timeLimit.value * 60 - timeLeft.value;
+          const usedMin = Math.floor(usedSeconds / 60);
+          const usedSec = usedSeconds % 60;
+          const usedTime = `${usedMin}分${usedSec}秒`;
+          const percent = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+          lastReport.value = { score: correctCount, total, percent, correctCount, wrongCount: total - correctCount, usedTime, details };
+          const wrongIds = [];
+          currentQuestions.value.forEach((q, idx) => {
+            const selected = userAnswers.value[idx] || [];
+            if (!arraysEqual([...selected].sort(), q.ans.slice().sort())) {
+              const origIdx = questionBank.indexOf(q);
+              if (origIdx > -1) wrongIds.push(origIdx);
+            }
+          });
+          saveWrongIds(wrongIds);
+        }
+        function goToReport() {
+          if (lastReport.value) { page.value = 'report';
+            quizActive.value = false;
+            clearInterval(timerId); }
+        }
+        function printReport() { window.print(); }
+        function formatTime(seconds) {
+          const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+          const s = (seconds % 60).toString().padStart(2, '0');
+          return `${m}:${s}`;
+        }
+        function getUsers() { try { return JSON.parse(localStorage.getItem('tcm_users') || '{}'); } catch { return {}; } }
+        function saveUsers(u) { localStorage.setItem('tcm_users', JSON.stringify(u)); }
+        function handleLogin() {
+          loginError.value = '';
+          const users = getUsers();
+          const u = loginForm.username.trim();
+          const p = loginForm.password;
+          if (!u || !p) { loginError.value = '请填写完整信息'; return; }
+          if (!users[u]) { loginError.value = '用户不存在'; return; }
+          if (users[u] !== p) { loginError.value = '密码错误'; return; }
+          currentUser.value = u;
+          localStorage.setItem('tcm_current_user', u);
+          page.value = 'quiz';
+        }
+        function handleRegister() {
+          regError.value = '';
+          const u = regForm.username.trim();
+          const p = regForm.password;
+          const c = regForm.confirm;
+          if (!u || u.length < 3) { regError.value = '用户名至少3位'; return; }
+          if (!p || p.length < 6) { regError.value = '密码至少6位'; return; }
+          if (p !== c) { regError.value = '两次密码不一致'; return; }
+          const users = getUsers();
+          if (users[u]) { regError.value = '用户已存在'; return; }
+          users[u] = p;
+          saveUsers(users);
+          currentUser.value = u;
+          localStorage.setItem('tcm_current_user', u);
+          page.value = 'quiz';
+        }
+        function logout() {
+          currentUser.value = null;
+          localStorage.removeItem('tcm_current_user');
+          quizActive.value = false;
+          clearInterval(timerId);
+          page.value = 'login';
+        }
+        function getWrongIds() {
+          const user = currentUser.value;
+          if (!user) return [];
+          try { return JSON.parse(localStorage.getItem('tcm_wrong_' + user) || '[]'); } catch { return []; }
+        }
+        function saveWrongIds(ids) {
+          const user = currentUser.value;
+          if (!user) return;
+          const existing = getWrongIds();
+          const merged = [...new Set([...existing, ...ids])];
+          localStorage.setItem('tcm_wrong_' + user, JSON.stringify(merged));
+        }
+        function shuffle(arr) {
+          for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]]; }
+          return arr;
+        }
+        function arraysEqual(a, b) {
+          if (a.length !== b.length) return false;
+          for (let i = 0; i < a.length; i++) { if (a[i] !== b[i]) return false; }
+          return true;
+        }
+        onMounted(() => {
+          const saved = localStorage.getItem('tcm_current_user');
+          if (saved && getUsers()[saved]) { currentUser.value = saved;
+            page.value = 'quiz'; }
+        });
+        return {
+          page, currentUser, loginForm, loginError, regForm, regError,
+          handleLogin, handleRegister, logout,
+          mode, timeLimit, currentQuestions, userAnswers,
+          quizActive, currentIndex, timeLeft, feedbackVisible, submitted, lastReport,
+          currentQuestion, answeredCount, progressPercent,
+          isCurrentCorrect, correctAnswerText,
+          isAnswered, isWrong, isSelected, toggleOption,
+          startQuiz, submitQuiz, goToReport, printReport, formatTime
+        };
+      }
+    });
+
+    app.mount('#app');
+  </script>
+</body>
+</html>
